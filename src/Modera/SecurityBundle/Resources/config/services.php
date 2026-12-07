@@ -33,6 +33,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PermissionAndCategoriesInstaller::class)
         ->arg('$permissionCategoriesProvider', service('modera_security.permission_categories_provider'))
         ->arg('$permissionsProvider', service('modera_security.permissions_provider'))
+        ->arg('$translator', service('translator'))
+        ->arg('$defaultLocale', param('kernel.default_locale'))
         ->arg('$sortingPosition', param('modera_security.sorting_position'))
     ;
 

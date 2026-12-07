@@ -8,6 +8,7 @@ use Modera\SecurityBundle\Entity\Permission as PermissionEntity;
 use Modera\SecurityBundle\Entity\PermissionCategory as PermissionCategoryEntity;
 use Modera\SecurityBundle\Model\Permission;
 use Modera\SecurityBundle\Model\PermissionCategory;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 class PermissionAndCategoriesInstallerTest extends AbstractTestCase
 {
@@ -17,15 +18,25 @@ class PermissionAndCategoriesInstallerTest extends AbstractTestCase
 
     private ContributorInterface $permissionsProvider;
 
+    private string $locale = 'et';
+
     public function doSetUp(): void
     {
         $this->permissionCategoriesProvider = $this->createMock(ContributorInterface::class);
         $this->permissionsProvider = $this->createMock(ContributorInterface::class);
 
+        $translator = $this->createMock(LocaleAwareInterface::class);
+        $translator->method('getLocale')->willReturnCallback(fn (): string => $this->locale);
+        $translator->method('setLocale')->willReturnCallback(function (string $locale): void {
+            $this->locale = $locale;
+        });
+
         $this->installer = new PermissionAndCategoriesInstaller(
             self::$em,
             $this->permissionCategoriesProvider,
             $this->permissionsProvider,
+            $translator,
+            'en',
         );
     }
 
@@ -110,5 +121,65 @@ class PermissionAndCategoriesInstallerTest extends AbstractTestCase
         $this->assertValidResultStructure($result);
         $this->assertEquals(0, $result['installed']);
         // $this->assertEquals(0, $result['removed']);
+    }
+
+    public function testNamesStoredInDefaultLocale(): void
+    {
+        $this->permissionCategoriesProvider
+            ->method('getItems')
+            ->willReturnCallback(fn (): array => [new PermissionCategory('bar '.$this->locale, 'bar_category')])
+        ;
+        $this->permissionsProvider
+            ->method('getItems')
+            ->willReturnCallback(fn (): array => [new Permission('bar '.$this->locale, 'BAR_ROLE', 'bar_category')])
+        ;
+
+        $this->installer->installCategories();
+        $this->installer->installPermissions();
+
+        $category = self::$em->getRepository(PermissionCategoryEntity::class)->findOneBy([
+            'technicalName' => 'bar_category',
+        ]);
+        $permission = self::$em->getRepository(PermissionEntity::class)->findOneBy(['roleName' => 'BAR_ROLE']);
+        $this->assertSame('bar en', $category?->getName());
+        $this->assertSame('bar en', $permission?->getName());
+        $this->assertSame($category, $permission?->getCategory());
+        $this->assertSame('et', $this->locale);
+    }
+
+    public function testLegacyRoleRenamed(): void
+    {
+        $legacy = new PermissionEntity();
+        $legacy->setRoleName('OLD_BAZ_ROLE');
+        self::$em->persist($legacy);
+        self::$em->flush();
+
+        $this->permissionsProvider
+            ->method('getItems')
+            ->willReturn([new Permission('baz', 'BAZ_ROLE', null, null, ['OLD_BAZ_ROLE'])])
+        ;
+
+        $result = $this->installer->installPermissions();
+
+        $this->assertSame(0, $result['installed']);
+        $this->assertSame('BAZ_ROLE', $legacy->getRoleName());
+        $this->assertSame('baz', $legacy->getName());
+        $this->assertNull(self::$em->getRepository(PermissionEntity::class)->findOneBy(['roleName' => 'OLD_BAZ_ROLE']));
+    }
+
+    public function testRepeatedItemsInstalledOnce(): void
+    {
+        $this->permissionCategoriesProvider
+            ->method('getItems')
+            ->willReturn([new PermissionCategory('qux', 'qux_category'), new PermissionCategory('qux', 'qux_category')])
+        ;
+        $this->permissionsProvider
+            ->method('getItems')
+            ->willReturn([new Permission('qux', 'QUX_ROLE'), new Permission('qux', 'QUX_ROLE')])
+        ;
+
+        $this->assertSame(1, $this->installer->installCategories()['installed']);
+        $this->assertSame(1, $this->installer->installPermissions()['installed']);
+        $this->assertCount(1, self::$em->getRepository(PermissionEntity::class)->findBy(['roleName' => 'QUX_ROLE']));
     }
 }

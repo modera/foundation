@@ -8,10 +8,14 @@ use Modera\SecurityBundle\Entity\Permission;
 use Modera\SecurityBundle\Entity\PermissionCategory;
 use Modera\SecurityBundle\Model\PermissionCategoryInterface;
 use Modera\SecurityBundle\Model\PermissionInterface;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
  * Service responsible for installing permissions and permission categories so later they can be used to manage
  * user permissions.
+ *
+ * It may run within a request (when a feature is switched on), so the existing records are read with one query and
+ * the names are always stored in the default locale, not in the locale of the user who happens to trigger it.
  *
  * @copyright 2014 Modera Foundation
  */
@@ -31,6 +35,8 @@ class PermissionAndCategoriesInstaller
         private readonly EntityManagerInterface $em,
         private readonly ContributorInterface $permissionCategoriesProvider,
         private readonly ContributorInterface $permissionsProvider,
+        private readonly LocaleAwareInterface $translator,
+        private readonly string $defaultLocale,
         array $sortingPosition = [],
     ) {
         $this->sortingPosition = \array_merge([
@@ -48,19 +54,18 @@ class PermissionAndCategoriesInstaller
         $sortingPosition = $this->sortingPosition['categories'];
 
         /** @var PermissionCategoryInterface[] $permissionCategories */
-        $permissionCategories = $this->permissionCategoriesProvider->getItems();
+        $permissionCategories = $this->getItemsInDefaultLocale($this->permissionCategoriesProvider);
         if (\count($permissionCategories) > 0) {
+            $entityPermissionCategories = $this->findCategoriesByTechnicalName();
             foreach ($permissionCategories as $permissionCategory) {
-                /** @var ?PermissionCategory $entityPermissionCategory */
-                $entityPermissionCategory = $this->em->getRepository(PermissionCategory::class)->findOneBy([
-                    'technicalName' => $permissionCategory->getTechnicalName(),
-                ]);
+                $entityPermissionCategory = $entityPermissionCategories[$permissionCategory->getTechnicalName()] ?? null;
 
                 if (!$entityPermissionCategory) {
                     $entityPermissionCategory = new PermissionCategory();
                     $entityPermissionCategory->setTechnicalName($permissionCategory->getTechnicalName());
 
                     $this->em->persist($entityPermissionCategory);
+                    $entityPermissionCategories[$permissionCategory->getTechnicalName()] = $entityPermissionCategory;
 
                     ++$permissionCategoriesInstalled;
                 }
@@ -92,19 +97,22 @@ class PermissionAndCategoriesInstaller
         $sortingPosition = $this->sortingPosition['permissions'];
 
         /** @var PermissionInterface[] $permissions */
-        $permissions = $this->permissionsProvider->getItems();
+        $permissions = $this->getItemsInDefaultLocale($this->permissionsProvider);
+        $entityPermissions = [];
+        foreach ($this->em->getRepository(Permission::class)->findAll() as $entityPermission) {
+            $entityPermissions[$entityPermission->getRoleName()] = $entityPermission;
+        }
+        $categories = $this->findCategoriesByTechnicalName();
         foreach ($permissions as $permission) {
-            $entityPermission = $this->em->getRepository(Permission::class)->findOneBy([
-                'roleName' => $permission->getRole(),
-            ]);
+            $entityPermission = $entityPermissions[$permission->getRole()] ?? null;
 
             if (!$entityPermission && $permission->getLegacyRoleNames()) {
                 foreach ($permission->getLegacyRoleNames() as $legacyRoleName) {
-                    $entityPermission = $this->em->getRepository(Permission::class)->findOneBy([
-                        'roleName' => $legacyRoleName,
-                    ]);
+                    $entityPermission = $entityPermissions[$legacyRoleName] ?? null;
                     if ($entityPermission) {
+                        unset($entityPermissions[$legacyRoleName]);
                         $entityPermission->setRoleName($permission->getRole());
+                        $entityPermissions[$permission->getRole()] = $entityPermission;
                         break;
                     }
                 }
@@ -115,6 +123,7 @@ class PermissionAndCategoriesInstaller
                 $entityPermission->setRoleName($permission->getRole());
 
                 $this->em->persist($entityPermission);
+                $entityPermissions[$permission->getRole()] = $entityPermission;
 
                 ++$permissionInstalled;
             }
@@ -128,12 +137,7 @@ class PermissionAndCategoriesInstaller
             }
             $entityPermission->setPosition($position);
 
-            $categoryTechnicalName = $permission->getCategory();
-
-            /** @var ?PermissionCategory $category */
-            $category = $this->em->getRepository(PermissionCategory::class)->findOneBy([
-                'technicalName' => $categoryTechnicalName,
-            ]);
+            $category = $categories[(string) $permission->getCategory()] ?? null;
             if ($category) {
                 $entityPermission->setCategory($category);
             }
@@ -145,5 +149,32 @@ class PermissionAndCategoriesInstaller
             'installed' => $permissionInstalled,
             // 'removed' => 0,
         ];
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function getItemsInDefaultLocale(ContributorInterface $provider): array
+    {
+        $locale = $this->translator->getLocale();
+        $this->translator->setLocale($this->defaultLocale);
+        try {
+            return $provider->getItems();
+        } finally {
+            $this->translator->setLocale($locale);
+        }
+    }
+
+    /**
+     * @return array<string, PermissionCategory>
+     */
+    private function findCategoriesByTechnicalName(): array
+    {
+        $categories = [];
+        foreach ($this->em->getRepository(PermissionCategory::class)->findAll() as $category) {
+            $categories[$category->getTechnicalName()] = $category;
+        }
+
+        return $categories;
     }
 }
