@@ -56,7 +56,8 @@ class ConfigMergersProviderTest extends \PHPUnit\Framework\TestCase
                         'menuConfig' => [
                             'itemId' => 'section1',
                             'text' => 'Section 1',
-                            'glyph' => 'icon-1',
+                            'glyph' => 'x1@SampleFont',
+                            'icon' => null,
                         ],
                     ],
                 ],

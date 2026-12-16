@@ -43,6 +43,8 @@ class ConfigMergersProvider implements ContributorInterface, ConfigMergerInterfa
                         'itemId' => $section->getId(),
                         'text' => $section->getTitle(),
                         'glyph' => $section->getGlyphIcon(),
+                        // `<prefix>:<name>`, for a client that draws icons by name
+                        'icon' => $section->getIcon(),
                     ],
                 ];
             }

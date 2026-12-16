@@ -10,7 +10,7 @@ class ClientDIContributor implements ContributorInterface
     public function getItems(): array
     {
         return [
-            new Section('section1', 'Section 1', 'icon-1', 'Some.ui.class'),
+            new Section('section1', 'Section 1', 'x1@SampleFont', 'Some.ui.class'),
         ];
     }
 }

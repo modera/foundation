@@ -13,5 +13,10 @@ interface SectionInterface
 
     public function getGlyphIcon(): string;
 
+    /**
+     * The icon as `<prefix>:<name>` (see Glyph::icon()), for a client that draws icons by name.
+     */
+    public function getIcon(): ?string;
+
     public function getUiClass(): string;
 }
