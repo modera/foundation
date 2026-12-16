@@ -17,6 +17,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(CssResourcesProvider::class);
 
     $services->set(MenuItemsProvider::class)
+        ->arg('$icon', param('modera_backend_tools.icons.menu_item'))
         ->arg('$tabOrder', param('modera_backend_tools.tab_order'))
     ;
 

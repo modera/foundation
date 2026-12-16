@@ -22,6 +22,16 @@ class Configuration implements ConfigurationInterface
                 ->integerNode('tab_order')
                     ->defaultValue(100)
                 ->end()
+                // the icons the bundle shows, `<prefix>:<name>` (Icon\Glyph); a project replaces any of them
+                ->arrayNode('icons')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        // the "Tools" menu item
+                        ->scalarNode('menu_item')
+                            ->defaultValue('fas:wrench')
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
 
         return $treeBuilder;

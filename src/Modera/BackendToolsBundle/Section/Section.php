@@ -2,6 +2,8 @@
 
 namespace Modera\BackendToolsBundle\Section;
 
+use Modera\MjrIntegrationBundle\Icon\Glyph;
+
 /**
  * A basic immutable implementation of {@class SectionInterface}.
  *
@@ -17,7 +19,8 @@ class Section implements SectionInterface
         private readonly string $name,
         private readonly string $section,
         private readonly string $description = '',
-        private readonly string $glyph = '',
+        // any form Glyph reads: `<code>@<font>`, `<prefix>:<name>`, `<name>`
+        private readonly string $icon = '',
         private readonly string $iconSrc = '',
         private readonly string $iconClass = '',
         private readonly array $sectionActivationParams = [],
@@ -30,9 +33,14 @@ class Section implements SectionInterface
         return $this->description;
     }
 
+    public function getIcon(): ?string
+    {
+        return Glyph::icon($this->icon);
+    }
+
     public function getGlyph(): string
     {
-        return $this->glyph;
+        return Glyph::resolve($this->icon) ?? '';
     }
 
     public function getIconSrc(): string

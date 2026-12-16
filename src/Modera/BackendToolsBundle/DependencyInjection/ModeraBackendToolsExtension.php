@@ -20,6 +20,7 @@ class ModeraBackendToolsExtension extends Extension
         $config = $this->processConfiguration($configuration, $configs);
 
         $container->setParameter('modera_backend_tools.tab_order', $config['tab_order']);
+        $container->setParameter('modera_backend_tools.icons.menu_item', $config['icons']['menu_item']);
 
         $loader = new Loader\PhpFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('controller.php');

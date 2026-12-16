@@ -9,7 +9,6 @@ use Modera\ExpanderBundle\Ext\ExtensionProvider;
 use Modera\FoundationBundle\Translation\T;
 use Modera\MjrIntegrationBundle\Menu\MenuItem;
 use Modera\MjrIntegrationBundle\Menu\MenuItemInterface;
-use Modera\MjrIntegrationBundle\Model\FontAwesome;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
@@ -28,6 +27,7 @@ class MenuItemsProvider implements ContributorInterface
     public function __construct(
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly ExtensionProvider $extensionProvider,
+        private readonly string $icon,
         private readonly int $tabOrder,
     ) {
     }
@@ -47,7 +47,7 @@ class MenuItemsProvider implements ContributorInterface
                             MenuItemInterface::META_NAMESPACE => 'Modera.backend.tools',
                             MenuItemInterface::META_NAMESPACE_PATH => '/bundles/moderabackendtools/js',
                         ],
-                        FontAwesome::resolve('wrench', 'fas'),
+                        $this->icon,
                     );
                 }
             }

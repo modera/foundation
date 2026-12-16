@@ -32,6 +32,8 @@ class DefaultController extends AbstractController
             $result[] = [
                 'name' => $section->getName(),
                 'glyph' => $section->getGlyph(),
+                // `<prefix>:<name>`, for a client that draws icons by name
+                'icon' => $section->getIcon(),
                 'iconSrc' => $section->getIconSrc(),
                 'iconCls' => $section->getIconClass(),
                 'description' => $section->getDescription(),
