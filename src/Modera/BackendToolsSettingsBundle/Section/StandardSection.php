@@ -2,6 +2,8 @@
 
 namespace Modera\BackendToolsSettingsBundle\Section;
 
+use Modera\MjrIntegrationBundle\Icon\Glyph;
+
 /**
  * @copyright 2014 Modera Foundation
  */
@@ -14,7 +16,8 @@ class StandardSection implements NestedSectionInterface
         private readonly string $id,
         private readonly string $name,
         private readonly string $activityClass,
-        private readonly ?string $glyph = null,
+        // any form Glyph reads: `<code>@<font>`, `<prefix>:<name>`, `<name>`
+        private readonly ?string $icon = null,
         private readonly array $meta = [],
         private readonly ?string $parent = null,
     ) {
@@ -35,9 +38,14 @@ class StandardSection implements NestedSectionInterface
         return $this->activityClass;
     }
 
+    public function getIcon(): ?string
+    {
+        return Glyph::icon($this->icon);
+    }
+
     public function getGlyph(): ?string
     {
-        return $this->glyph;
+        return Glyph::resolve($this->icon);
     }
 
     public function getMeta(): array

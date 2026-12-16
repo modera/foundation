@@ -17,10 +17,11 @@ class GroupSection extends StandardSection
     public function __construct(
         string $id,
         string $name,
-        ?string $glyph = null,
+        // any form Glyph reads: `<code>@<font>`, `<prefix>:<name>`, `<name>`
+        ?string $icon = null,
         array $meta = [],
         ?string $parent = null,
     ) {
-        parent::__construct($id, $name, '', $glyph, $meta, $parent);
+        parent::__construct($id, $name, '', $icon, $meta, $parent);
     }
 }

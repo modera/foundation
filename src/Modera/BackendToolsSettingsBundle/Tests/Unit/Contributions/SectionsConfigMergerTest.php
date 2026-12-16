@@ -29,6 +29,11 @@ class DummySection implements SectionInterface
         return 'foo-glyph';
     }
 
+    public function getIcon(): ?string
+    {
+        return 'foo:icon';
+    }
+
     public function getActivityClass(): string
     {
         return 'foo-ac';
@@ -100,6 +105,7 @@ class SectionsConfigMergerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($ds->getActivityClass(), $section['activityClass']);
         $this->assertArrayHasKey('glyph', $section);
         $this->assertEquals($ds->getGlyph(), $section['glyph']);
+        $this->assertSame($ds->getIcon(), $section['icon']);
         $this->assertArrayHasKey('meta', $section);
         $this->assertEquals($ds->getMeta(), $section['meta']);
         $this->assertNull($section['parent']);
@@ -121,11 +127,12 @@ class SectionsConfigMergerTest extends \PHPUnit\Framework\TestCase
 
     public function testGroupSectionHasNoActivity(): void
     {
-        $result = $this->mergeSections([new GroupSection('pricing', 'Pricing', 'tags')]);
+        $result = $this->mergeSections([new GroupSection('pricing', 'Pricing', 'fa:tags')]);
 
         $this->assertTrue($result[0]['group']);
         $this->assertSame('', $result[0]['activityClass']);
-        $this->assertSame('tags', $result[0]['glyph']);
+        $this->assertSame('xf02c@FontAwesomeSolid', $result[0]['glyph']);
+        $this->assertSame('fa:tags', $result[0]['icon']);
     }
 
     public function testOrphanIsShownAtTopLevel(): void

@@ -30,6 +30,8 @@ class SectionsConfigMerger implements ConfigMergerInterface
                 'name' => $section->getName(),
                 'activityClass' => $section->getActivityClass(),
                 'glyph' => $section->getGlyph(),
+                // `<prefix>:<name>`, for a client that draws icons by name
+                'icon' => $section->getIcon(),
                 'meta' => $section->getMeta(),
                 'parent' => $section instanceof NestedSectionInterface ? $section->getParent() : null,
                 'group' => $section instanceof GroupSection,
