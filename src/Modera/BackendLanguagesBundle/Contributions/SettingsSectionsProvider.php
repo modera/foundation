@@ -7,7 +7,6 @@ use Modera\BackendToolsSettingsBundle\Section\StandardSection;
 use Modera\ExpanderBundle\Ext\AsContributorFor;
 use Modera\ExpanderBundle\Ext\ContributorInterface;
 use Modera\FoundationBundle\Translation\T;
-use Modera\MjrIntegrationBundle\Model\FontAwesome;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
@@ -18,6 +17,7 @@ class SettingsSectionsProvider implements ContributorInterface
 {
     public function __construct(
         private AuthorizationCheckerInterface $authorizationChecker,
+        private readonly string $icon,
     ) {
     }
 
@@ -30,7 +30,7 @@ class SettingsSectionsProvider implements ContributorInterface
                     'localisation',
                     T::trans('Localisation'),
                     'Modera.backend.languages.runtime.SettingsActivity',
-                    FontAwesome::resolve('language', 'fas')
+                    $this->icon
                 ),
             ];
         }

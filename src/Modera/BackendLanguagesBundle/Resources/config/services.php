@@ -36,7 +36,9 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(RoutingResourcesProvider::class);
 
-    $services->set(SettingsSectionsProvider::class);
+    $services->set(SettingsSectionsProvider::class)
+        ->arg('$icon', param('modera_backend_languages.icons.settings_section'))
+    ;
 
     $services->set(LocaleListener::class)
         ->arg('$defaultLocale', param('kernel.default_locale'))
