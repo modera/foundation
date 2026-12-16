@@ -6,7 +6,6 @@ use Modera\BackendConfigUtilsBundle\ModeraBackendConfigUtilsBundle;
 use Modera\BackendToolsSettingsBundle\Section\StandardSection;
 use Modera\ExpanderBundle\Ext\AsContributorFor;
 use Modera\ExpanderBundle\Ext\ContributorInterface;
-use Modera\MjrIntegrationBundle\Model\FontAwesome;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
@@ -24,6 +23,7 @@ class SettingsSectionsProvider implements ContributorInterface
 
     public function __construct(
         private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly string $icon,
     ) {
     }
 
@@ -36,7 +36,7 @@ class SettingsSectionsProvider implements ContributorInterface
                     'general',
                     'General',
                     'Modera.backend.dcmjr.runtime.GeneralSiteSettingsActivity',
-                    FontAwesome::resolve('cog', 'fas'),
+                    $this->icon,
                     [
                         'activationParams' => [
                             'category' => 'general',

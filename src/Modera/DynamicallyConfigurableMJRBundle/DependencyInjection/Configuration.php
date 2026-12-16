@@ -17,9 +17,20 @@ class Configuration implements ConfigurationInterface
         $treeBuilder = new TreeBuilder('modera_dynamically_configurable_mjr');
         $rootNode = $treeBuilder->getRootNode();
 
-        // Here you should define the parameters that are allowed to
-        // configure your bundle. See the documentation linked above for
-        // more information on that topic.
+        $rootNode
+            ->children()
+                // the icons the bundle shows, `<prefix>:<name>` (Icon\Glyph); a project replaces any of them
+                ->arrayNode('icons')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        // the "General" settings section
+                        ->scalarNode('settings_section')
+                            ->defaultValue('fas:cog')
+                        ->end()
+                    ->end()
+                ->end()
+            ->end()
+        ;
 
         return $treeBuilder;
     }

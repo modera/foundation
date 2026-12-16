@@ -30,7 +30,9 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(JsResourcesProvider::class);
 
-    $services->set(SettingsSectionsProvider::class);
+    $services->set(SettingsSectionsProvider::class)
+        ->arg('$icon', param('modera_dynamically_configurable_mjr.icons.settings_section'))
+    ;
 
     $services->set(MainConfig::class);
 

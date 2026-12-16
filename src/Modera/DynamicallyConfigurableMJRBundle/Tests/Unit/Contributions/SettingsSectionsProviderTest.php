@@ -17,7 +17,7 @@ class SettingsSectionsProviderTest extends \PHPUnit\Framework\TestCase
             ->isGranted(ModeraBackendConfigUtilsBundle::ROLE_ACCESS_BACKEND_SYSTEM_SETTINGS, $this->anything())
             ->thenReturn(true);
 
-        $provider = new SettingsSectionsProvider($authorizationChecker);
+        $provider = new SettingsSectionsProvider($authorizationChecker, 'fas:cog');
 
         $items = $provider->getItems();
 
@@ -30,6 +30,7 @@ class SettingsSectionsProviderTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('general', $section->getId());
         $this->assertEquals('General', $section->getName());
         $this->assertEquals('Modera.backend.dcmjr.runtime.GeneralSiteSettingsActivity', $section->getActivityClass());
+        $this->assertSame('fas:cog', $section->getIcon());
 
         $expectedMeta = [
             'activationParams' => [
@@ -46,7 +47,7 @@ class SettingsSectionsProviderTest extends \PHPUnit\Framework\TestCase
             ->isGranted(ModeraMJRSecurityIntegrationBundle::ROLE_BACKEND_USER, $this->anything())
             ->thenReturn(false);
 
-        $provider = new SettingsSectionsProvider($authorizationChecker);
+        $provider = new SettingsSectionsProvider($authorizationChecker, 'fas:cog');
 
         $items = $provider->getItems();
 
