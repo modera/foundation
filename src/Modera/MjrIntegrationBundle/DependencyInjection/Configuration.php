@@ -138,6 +138,17 @@ class Configuration implements ConfigurationInterface
                     ->cannotBeEmpty()
                     ->defaultValue('2.29.4')
                 ->end()
+                // how the icons of sections and menu items are read (Icon\Glyph)
+                ->arrayNode('icons')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        // the prefix a bare icon name stands for (e.g. `fa`), for icons written before the prefixes;
+                        // null: a bare name is no icon
+                        ->scalarNode('prefix_of_bare_names')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                ->end()
             ->end()
         ;
 

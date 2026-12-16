@@ -20,6 +20,7 @@ class ModeraMjrIntegrationExtension extends Extension
     public const CONFIG_APP_NAME = 'modera_mjr_integration.config.app_name';
     public const CONFIG_RUNTIME_PATH = 'modera_mjr_integration.config.runtime_path';
     public const CONFIG_ROUTES_PREFIX = 'modera_mjr_integration.routes_prefix';
+    public const CONFIG_ICONS = 'modera_mjr_integration.config.icons';
 
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -30,6 +31,7 @@ class ModeraMjrIntegrationExtension extends Extension
         $container->setParameter(self::CONFIG_APP_NAME, $config['app_name']);
         $container->setParameter(self::CONFIG_RUNTIME_PATH, $config['runtime_path']);
         $container->setParameter(self::CONFIG_ROUTES_PREFIX, $config['routes_prefix']);
+        $container->setParameter(self::CONFIG_ICONS, $config['icons']);
 
         $loader = new Loader\PhpFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('controller.php');

@@ -5,6 +5,8 @@ namespace Modera\MjrIntegrationBundle;
 use Modera\ExpanderBundle\Ext\ExtensionPoint;
 use Modera\MjrIntegrationBundle\DependencyInjection\ConfigProviderAliasingCompilerPass;
 use Modera\MjrIntegrationBundle\DependencyInjection\MenuItemContributorCompilerPass;
+use Modera\MjrIntegrationBundle\DependencyInjection\ModeraMjrIntegrationExtension;
+use Modera\MjrIntegrationBundle\Icon\Glyph;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
@@ -64,7 +66,6 @@ menu item contribution could look like this:
 use Modera\ExpanderBundle\Ext\ContributorInterface;
 use Modera\MjrIntegrationBundle\Menu\MenuItem;
 use Modera\MjrIntegrationBundle\Menu\MenuItemInterface;
-use Modera\MjrIntegrationBundle\Model\FontAwesome;
 
 class MenuItemsProvider implements ContributorInterface
 {
@@ -74,7 +75,7 @@ class MenuItemsProvider implements ContributorInterface
             new MenuItem('Welcome', 'App.welcome.runtime.Section', 'welcome', [
                 MenuItemInterface::META_NAMESPACE => 'App.welcome',
                 MenuItemInterface::META_NAMESPACE_PATH => '/app/welcome/js',
-            ], FontAwesome::resolve('symfony', 'fab')),
+            ], 'fab:symfony'),
         ];
     }
 }
@@ -234,5 +235,17 @@ class HelpMenuItemsProvider implements ContributorInterface
 TEXT;
         $helpMenuItemsProvider->setDetailedDescription($helpMenuItemDetailedDescription);
         $container->addCompilerPass($helpMenuItemsProvider->createCompilerPass());
+    }
+
+    // the project's icon setting goes to Glyph, which the sections (made with `new`) read statically
+    public function boot(): void
+    {
+        if (!$this->container?->hasParameter(ModeraMjrIntegrationExtension::CONFIG_ICONS)) {
+            return;
+        }
+
+        /** @var array{prefix_of_bare_names: ?string} $icons */
+        $icons = $this->container->getParameter(ModeraMjrIntegrationExtension::CONFIG_ICONS);
+        Glyph::configure($icons['prefix_of_bare_names']);
     }
 }

@@ -30,6 +30,8 @@ class ConfigMerger implements ConfigMergerInterface
             $menuItems[] = [
                 'id' => $menuItem->getId(),
                 'glyph' => $menuItem->getGlyph(),
+                // `<prefix>:<name>`, for a client that draws icons by name
+                'icon' => $menuItem->getIcon(),
                 'label' => $menuItem->getLabel(),
                 'controller' => $menuItem->getController(),
                 'metadata' => $menuItem->getMetadata(),

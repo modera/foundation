@@ -2,6 +2,7 @@
 
 namespace Modera\MjrIntegrationBundle\Menu;
 
+use Modera\MjrIntegrationBundle\Icon\Glyph;
 use Modera\MjrIntegrationBundle\Sections\Section;
 
 /**
@@ -19,14 +20,20 @@ class MenuItem extends Section
         string $controller,
         string $id,
         array $metadata = [],
-        private readonly ?string $glyph = null,
+        // any form Glyph reads: `<code>@<font>`, `<prefix>:<name>`, `<name>`
+        private readonly ?string $icon = null,
     ) {
         parent::__construct($id, $controller, $metadata);
     }
 
+    public function getIcon(): ?string
+    {
+        return Glyph::icon($this->icon);
+    }
+
     public function getGlyph(): ?string
     {
-        return $this->glyph;
+        return Glyph::resolve($this->icon);
     }
 
     public function getLabel(): string

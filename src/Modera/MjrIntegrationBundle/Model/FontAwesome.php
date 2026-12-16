@@ -274,6 +274,33 @@ class FontAwesome
     }
 
     /**
+     * The reverse of resolve(): `<style>:<name>` of a glyph, the style the short one of its font (`fas`, `far`,
+     * `fal`, `fab`), `fa` for a FontAwesome font without a style; null when the glyph isn't a FontAwesome icon.
+     */
+    public static function prefixedName(string $glyph): ?string
+    {
+        $parts = \explode('@', $glyph, 2);
+        if (2 !== \count($parts) || !\str_starts_with($parts[0], 'x')) {
+            return null;
+        }
+        [$code, $fontFamily] = [\strtolower(\substr($parts[0], 1)), $parts[1]];
+
+        $styles = \array_intersect_key(self::$aliases, \array_flip(['fas', 'far', 'fal', 'fab']));
+        $style = \array_search($fontFamily, $styles, true);
+        if (false === $style && !\str_starts_with($fontFamily, 'FontAwesome')) {
+            return null;
+        }
+
+        foreach (self::getMetadata()['icons'] as $name => $icon) {
+            if (\strtolower($icon['unicode']) === $code) {
+                return (false === $style ? 'fa' : $style).':'.$name;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return string[]
      */
     public static function cssResources(): array
