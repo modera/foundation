@@ -217,7 +217,10 @@ Ext.define('Modera.backend.tools.settings.view.HostPanel', {
     // private
     refreshVisibleSections: function() {
         var me = this;
-        var store = me.down('#sectionsGrid').getStore();
+        var grid = me.down('#sectionsGrid');
+        var store = grid.getStore();
+        var view = grid.getView();
+        var scrollTop = view.rendered ? view.el.dom.scrollTop : 0;
 
         store.clearFilter(true);
         store.filterBy(function(record) {
@@ -226,7 +229,34 @@ Ext.define('Modera.backend.tools.settings.view.HostPanel', {
             return !parent || parent.get('expanded');
         });
 
+        // filtering redraws the grid, which scrolls it to the top or to the last focused row
+        if (view.rendered) {
+            view.el.dom.scrollTop = scrollTop;
+        }
+
         me.selectActiveSection();
+    },
+
+    /**
+     * Scrolls the menu, only as far as needed, to show a section together with its expanded subsections.
+     *
+     * @param {Ext.data.Model} record
+     */
+    revealSection: function(record) {
+        var grid = this.down('#sectionsGrid');
+        var view = grid.getView();
+
+        // there are no rows to scroll to yet, see the "boxready" listener
+        if (!view.viewReady) {
+            return;
+        }
+
+        grid.getStore().each(function(child) {
+            if (child.get('parent') === record.get('id')) {
+                view.scrollRowIntoView(child);
+            }
+        });
+        view.scrollRowIntoView(record);
     },
 
     // private
@@ -272,6 +302,7 @@ Ext.define('Modera.backend.tools.settings.view.HostPanel', {
                         sectionsGrid.getSelectionModel().select(record);
                     });
                 }
+                this.revealSection(record);
 
                 this.down('#sectionNameBox').update(Ext.util.Format.htmlEncode(record.get('name')));
 
@@ -289,6 +320,25 @@ Ext.define('Modera.backend.tools.settings.view.HostPanel', {
         var me = this;
 
         var sectionsGrid = this.down('#sectionsGrid');
+
+        // a section opened by a link is shown before the menu has its rows and height
+        sectionsGrid.on('boxready', function() {
+            var active = me.findSection(me.activeSectionId);
+            if (active) {
+                me.revealSection(active);
+            }
+        });
+
+        // a name that doesn't fit is shown in full in a tooltip; "itemmouseenter" is buffered and comes too late
+        sectionsGrid.getView().on('mouseover', function(e, cell) {
+            var name = Ext.fly(cell).down('.x-grid-cell-inner', true);
+            if (name.scrollWidth > name.clientWidth) {
+                // the tooltip renders the value as HTML, and the cell's HTML is already encoded
+                cell.setAttribute('data-qtip', name.innerHTML);
+            } else {
+                cell.removeAttribute('data-qtip');
+            }
+        }, me, { element: 'el', delegate: '.right' });
 
         sectionsGrid.on('beforeselect', function(selModel, record) {
             return !record.get('group');
@@ -313,6 +363,7 @@ Ext.define('Modera.backend.tools.settings.view.HostPanel', {
                 if (firstChild && !(active && active.get('parent') === record.get('id'))) {
                     me.fireEvent('showsection', view, firstChild.data);
                 }
+                me.revealSection(record);
             }
 
             return false;
